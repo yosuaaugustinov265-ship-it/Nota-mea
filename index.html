@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#4f46e5">
+  <title>🎯 Nota Mea Zilnică</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%);
+      min-height: 100vh; padding: 16px; color: #1f2937;
+    }
+    .container { max-width: 600px; margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 20px; }
+    .header h1 { font-size: 26px; color: #312e81; margin-bottom: 4px; }
+    .header p { color: #6b7280; font-size: 13px; }
+    .date { color: #4b5563; font-size: 13px; margin-top: 8px; }
+    .grade-card {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white;
+      border-radius: 20px; padding: 24px; margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3); text-align: center;
+    }
+    .grade-card.level-10 { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+    .grade-card.level-9 { background: linear-gradient(135deg, #ef4444, #f97316); }
+    .grade-card.level-8 { background: linear-gradient(135deg, #f59e0b, #f97316); }
+    .grade-card.level-7 { background: linear-gradient(135deg, #10b981, #059669); }
+    .grade-card.level-5 { background: linear-gradient(135deg, #3b82f6, #06b6d4); }
+    .grade-card.level-3 { background: linear-gradient(135deg, #6b7280, #4b5563); }
+    .grade-card.level-1 { background: linear-gradient(135deg, #71717a, #52525b); }
+    .grade-label { font-size: 12px; text-transform: uppercase; opacity: 0.9; letter-spacing: 2px; margin-bottom: 8px; }
+    .grade-value { font-size: 72px; font-weight: 900; line-height: 1; margin: 8px 0; letter-spacing: -2px; }
+    .grade-max { font-size: 16px; opacity: 0.8; }
+    .grade-emoji { font-size: 48px; margin: 8px 0; }
+    .grade-text { font-size: 18px; font-weight: 600; margin-top: 4px; }
+    .inputs-card { background: white; border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .section-title { font-size: 16px; font-weight: 600; color: #1f2937; margin-bottom: 16px; }
+    .input-group { margin-bottom: 16px; padding: 12px; border-radius: 10px; background: #f9fafb; }
+    .input-group.disc { background: #fef3c7; }
+    .input-group.phone { background: #fee2e2; }
+    .input-group.secret { background: #ede9fe; }
+    .input-group.learning { background: #dbeafe; }
+    .input-label { display: flex; justify-content: space-between; align-items: center; font-weight: 600; color: #374151; font-size: 14px; margin-bottom: 8px; }
+    .input-weight { font-size: 11px; color: white; background: #6366f1; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+    .input-target { font-size: 11px; color: #6b7280; margin-bottom: 6px; }
+    input[type="number"], input[type="time"] {
+      width: 100%; padding: 10px 12px; border: 2px solid #e5e7eb; border-radius: 8px;
+      font-size: 16px; background: white; font-weight: 600; color: #1f2937;
+    }
+    input:focus { outline: none; border-color: #6366f1; }
+    .yesno-buttons { display: flex; gap: 8px; }
+    .yesno-btn {
+      flex: 1; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px;
+      background: white; font-size: 15px; font-weight: 600; cursor: pointer; color: #6b7280;
+    }
+    .yesno-btn.active.yes { background: #10b981; border-color: #10b981; color: white; }
+    .yesno-btn.active.no { background: #ef4444; border-color: #ef4444; color: white; }
+    .input-feedback { font-size: 12px; margin-top: 6px; font-weight: 600; color: #4b5563; }
+    .save-btn { width: 100%; background: #4f46e5; color: white; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .save-btn:active { background: #4338ca; }
+    .saved-message { text-align: center; margin-top: 12px; color: #059669; font-weight: 600; }
+    .breakdown-card { background: white; border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .breakdown-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f9fafb; border-radius: 8px; margin-bottom: 6px; }
+    .breakdown-name { font-size: 13px; color: #374151; }
+    .breakdown-score { font-weight: 700; font-size: 13px; padding: 4px 10px; border-radius: 6px; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .stat-card { background: white; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); text-align: center; }
+    .stat-label { font-size: 10px; text-transform: uppercase; color: #f97316; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .stat-label.purple { color: #8b5cf6; }
+    .stat-value { font-size: 28px; font-weight: bold; color: #1f2937; }
+    .stat-sub { font-size: 11px; color: #6b7280; }
+    .history-card { background: white; border-radius: 16px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .history-list { max-height: 320px; overflow-y: auto; }
+    .history-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f9fafb; border-radius: 8px; margin-bottom: 6px; }
+    .history-date { font-size: 13px; font-weight: 500; color: #374151; }
+    .history-grade { font-weight: 800; font-size: 16px; padding: 6px 12px; border-radius: 8px; color: white; }
+    .journal-card { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 16px; border-radius: 8px; margin-bottom: 16px; }
+    .journal-card h3 { font-size: 14px; margin-bottom: 8px; }
+    .journal-text { font-family: monospace; font-size: 13px; white-space: pre-wrap; color: #374151; line-height: 1.6; }
+    .copy-btn { margin-top: 8px; background: #f59e0b; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; cursor: pointer; font-weight: 600; }
+    .reset-btn { width: 100%; background: #fee2e2; color: #b91c1c; padding: 10px; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; margin-top: 16px; }
+    .trend-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .trend-badge.up { background: #d1fae5; color: #047857; }
+    .trend-badge.down { background: #fee2e2; color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎯 Nota Mea Zilnică</h1>
+      <p>Calculator de performanță spre CEO</p>
+      <div class="date" id="dateDisplay"></div>
+    </div>
+    <div class="grade-card level-1" id="gradeCard">
+      <div class="grade-label">Nota Ta de Azi</div>
+      <div class="grade-value" id="gradeValue">0.00</div>
+      <div class="grade-max">din 10.00</div>
+      <div class="grade-emoji" id="gradeEmoji">📝</div>
+      <div class="grade-text" id="gradeText">Completează datele</div>
+    </div>
+    <div class="inputs-card">
+      <div class="section-title">✏️ Introdu datele zilei</div>
+      <div class="input-group disc">
+        <div class="input-label">🌅 Ora la care m-am trezit<span class="input-weight">15%</span></div>
+        <div class="input-target">Target: 06:00 (zile lucrătoare) · ±15min = maxim</div>
+        <input type="time" id="oraTrezire" onchange="render()">
+        <div class="input-feedback" id="oraTrezireFeedback"></div>
+      </div>
+      <div class="input-group disc">
+        <div class="input-label">🛏️ Ora la care m-am culcat<span class="input-weight">15%</span></div>
+        <div class="input-target">Target: 22:30 · ±15min = maxim</div>
+        <input type="time" id="oraCulcare" onchange="render()">
+        <div class="input-feedback" id="oraCulcareFeedback"></div>
+      </div>
+      <div class="input-group phone">
+        <div class="input-label">📵 Minute pe telefon (social media)<span class="input-weight">20%</span></div>
+        <div class="input-target">Target: sub 60 min · 0 min = perfect</div>
+        <input type="number" id="minutePhone" placeholder="ex: 45" min="0" max="1440" oninput="render()">
+        <div class="input-feedback" id="phoneFeedback"></div>
+      </div>
+      <div class="input-group secret">
+        <div class="input-label">🔒 Obiceiul secret evitat azi?<span class="input-weight">15%</span></div>
+        <div class="input-target">Dacă l-ai evitat azi = 10/10</div>
+        <div class="yesno-buttons">
+          <button class="yesno-btn" id="secretYes" onclick="setSecret(true)">✅ DA, evitat</button>
+          <button class="yesno-btn" id="secretNo" onclick="setSecret(false)">❌ NU, am cedat</button>
+        </div>
+        <div class="input-feedback" id="secretFeedback"></div>
+      </div>
+      <div class="input-group learning">
+        <div class="input-label">💡 Idei aplicate din cărți<span class="input-weight">15%</span></div>
+        <div class="input-target">Target: 1+ idee = maxim</div>
+        <input type="number" id="ideiAplicate" placeholder="ex: 1" min="0" max="20" oninput="render()">
+        <div class="input-feedback" id="ideiFeedback"></div>
+      </div>
+      <div class="input-group learning">
+        <div class="input-label">📚 Pagini citite<span class="input-weight">10%</span></div>
+        <div class="input-target">Target: 10 pagini = maxim</div>
+        <input type="number" id="paginiCitite" placeholder="ex: 10" min="0" max="500" oninput="render()">
+        <div class="input-feedback" id="paginiFeedback"></div>
+      </div>
+      <div class="input-group learning">
+        <div class="input-label">⚡ Skill-uri/concepte noi învățate<span class="input-weight">10%</span></div>
+        <div class="input-target">Target: 2 skill-uri = maxim</div>
+        <input type="number" id="skilluri" placeholder="ex: 2" min="0" max="20" oninput="render()">
+        <div class="input-feedback" id="skilluriFeedback"></div>
+      </div>
+      <button class="save-btn" onclick="saveData()">💾 Salvează Nota Zilei</button>
+      <div class="saved-message" id="savedMsg"></div>
+    </div>
+    <div class="breakdown-card">
+      <div class="section-title">📊 Cum se calculează nota:</div>
+      <div id="breakdownList"></div>
+    </div>
+    <div class="stats-grid" id="statsGrid" style="display:none">
+      <div class="stat-card">
+        <div class="stat-label">📈 Medie 7 zile</div>
+        <div class="stat-value" id="avg7Days">0.00</div>
+        <div class="stat-sub">din 10.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label purple">🏆 Recordul tău</div>
+        <div class="stat-value" id="bestGrade">0.00</div>
+        <div class="stat-sub" id="bestGradeDate">—</div>
+      </div>
+    </div>
+    <div class="journal-card">
+      <h3>📔 Pentru jurnal:</h3>
+      <div class="journal-text" id="journalText">Completează datele pentru a vedea rezumatul</div>
+      <button class="copy-btn" onclick="copyJournal()">📋 Copiază</button>
+    </div>
+    <div class="history-card" id="historyCard" style="display:none">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px">
+        <div class="section-title" style="margin:0">📅 Ultimele Note</div>
+        <div id="trendBadge"></div>
+      </div>
+      <div class="history-list" id="historyList"></div>
+      <button class="reset-btn" onclick="resetData()">🗑️ Șterge toate datele</button>
+    </div>
+  </div>
+  <script>
+    const WEIGHTS = { oraTrezire: 0.15, oraCulcare: 0.15, phone: 0.20, secret: 0.15, idei: 0.15, pagini: 0.10, skilluri: 0.10 };
+    const TARGET_TREZIRE = '06:00';
+    const TARGET_CULCARE = '22:30';
+    let history = [];
+    let secretEvitat = null;
+    const today = new Date().toISOString().split('T')[0];
+
+    function timeToMin(t) { if (!t) return null; const [h, m] = t.split(':').map(Number); return h * 60 + m; }
+
+    function scoreTrezire(t) {
+      if (!t) return { score: 0, msg: '' };
+      const min = timeToMin(t);
+      const target = timeToMin(TARGET_TREZIRE);
+      const diff = min - target;
+      if (diff <= 0 && diff >= -30) return { score: 10, msg: `✅ Excelent! La target sau mai devreme` };
+      if (diff < -30) return { score: 9, msg: `⭐ Foarte devreme (${Math.abs(diff)} min mai devreme)` };
+      if (diff <= 15) return { score: 9, msg: `✅ Foarte aproape (+${diff} min)` };
+      if (diff <= 30) return { score: 7, msg: `👍 OK (+${diff} min)` };
+      if (diff <= 60) return { score: 5, msg: `⚠️ Întârziere (+${diff} min)` };
+      if (diff <= 120) return { score: 3, msg: `❌ Întârziere mare (+${diff} min)` };
+      return { score: 1, msg: `❌ Foarte târziu (+${diff} min)` };
+    }
+
+    function scoreCulcare(t) {
+      if (!t) return { score: 0, msg: '' };
+      let min = timeToMin(t);
+      const target = timeToMin(TARGET_CULCARE);
+      if (min < 360) min += 1440;
+      const diff = min - target;
+      if (Math.abs(diff) <= 15) return { score: 10, msg: `✅ Excelent! La timp` };
+      if (diff < -15 && diff >= -60) return { score: 9, msg: `⭐ Mai devreme cu ${Math.abs(diff)} min` };
+      if (diff < -60) return { score: 7, msg: `⚠️ Prea devreme cu ${Math.abs(diff)} min` };
+      if (diff <= 30) return { score: 8, msg: `👍 Întârziere mică (+${diff} min)` };
+      if (diff <= 60) return { score: 6, msg: `⚠️ Întârziere (+${diff} min)` };
+      if (diff <= 90) return { score: 4, msg: `❌ Întârziere mare (+${diff} min)` };
+      if (diff <= 120) return { score: 2, msg: `❌ Foarte târziu (+${diff} min)` };
+      return { score: 1, msg: `❌ Extrem de târziu (+${diff} min)` };
+    }
+
+    function scorePhone(min) {
+      if (min === null || min === '' || isNaN(min)) return { score: 0, msg: '' };
+      min = parseInt(min);
+      if (min === 0) return { score: 10, msg: `🔥 PERFECT! Zero telefon!` };
+      if (min <= 15) return { score: 9.5, msg: `⭐ Excelent (${min} min)` };
+      if (min <= 30) return { score: 9, msg: `✅ Foarte bun (${min} min)` };
+      if (min <= 60) return { score: 7.5, msg: `👍 Sub target (${min} min)` };
+      if (min <= 90) return { score: 6, msg: `⚠️ Peste target (${min} min)` };
+      if (min <= 120) return { score: 4, msg: `❌ Mult timp (${min} min)` };
+      if (min <= 180) return { score: 2, msg: `❌ Prea mult (${min} min)` };
+      return { score: 0.5, msg: `❌ Extrem de mult (${min} min)` };
+    }
+
+    function scoreSecret(val) {
+      if (val === null) return { score: 0, msg: '' };
+      if (val === true) return { score: 10, msg: `🔥 EXCELENT! Ai rezistat!` };
+      return { score: 0, msg: `❌ Ai cedat azi. Mâine reușești!` };
+    }
+
+    function scorePagini(n) {
+      if (n === null || n === '' || isNaN(n)) return { score: 0, msg: '' };
+      n = parseInt(n);
+      if (n >= 20) return { score: 10, msg: `🔥 SUPER! ${n} pagini` };
+      if (n >= 10) return { score: 10, msg: `✅ Target atins (${n} pagini)` };
+      return { score: n, msg: `${n}/10 pagini` };
+    }
+
+    function scoreSkilluri(n) {
+      if (n === null || n === '' || isNaN(n)) return { score: 0, msg: '' };
+      n = parseInt(n);
+      if (n >= 4) return { score: 10, msg: `🔥 SUPER! ${n} skill-uri` };
+      if (n >= 2) return { score: 10, msg: `✅ Target atins (${n} skill-uri)` };
+      return { score: n * 5, msg: `${n}/2 skill-uri` };
+    }
+
+    function scoreIdei(n) {
+      if (n === null || n === '' || isNaN(n)) return { score: 0, msg: '' };
+      n = parseInt(n);
+      if (n >= 3) return { score: 10, msg: `🔥 SUPER! ${n} idei aplicate` };
+      if (n >= 1) return { score: 10, msg: `✅ Target atins (${n} idei)` };
+      return { score: 0, msg: `❌ Nicio idee aplicată azi` };
+    }
+
+    function setSecret(val) {
+      secretEvitat = val;
+      document.getElementById('secretYes').classList.toggle('active', val === true);
+      document.getElementById('secretYes').classList.toggle('yes', val === true);
+      document.getElementById('secretNo').classList.toggle('active', val === false);
+      document.getElementById('secretNo').classList.toggle('no', val === false);
+      render();
+    }
+
+    function getFinalLevel(grade) {
+      if (grade >= 9.5) return { emoji: '🔥', text: 'CEO MODE!', class: 'level-10' };
+      if (grade >= 9) return { emoji: '⭐', text: 'EXCELENT!', class: 'level-9' };
+      if (grade >= 8) return { emoji: '✨', text: 'FOARTE BUN', class: 'level-8' };
+      if (grade >= 7) return { emoji: '✅', text: 'BUN', class: 'level-7' };
+      if (grade >= 5) return { emoji: '👍', text: 'ACCEPTABIL', class: 'level-5' };
+      if (grade >= 3) return { emoji: '⚠️', text: 'SLAB', class: 'level-3' };
+      return { emoji: '💪', text: 'POȚI MAI MULT', class: 'level-1' };
+    }
+
+    function render() {
+      const oraTrez = document.getElementById('oraTrezire').value;
+      const oraCulc = document.getElementById('oraCulcare').value;
+      const phone = document.getElementById('minutePhone').value;
+      const pagini = document.getElementById('paginiCitite').value;
+      const skilluri = document.getElementById('skilluri').value;
+      const idei = document.getElementById('ideiAplicate').value;
+
+      const sTrez = scoreTrezire(oraTrez);
+      const sCulc = scoreCulcare(oraCulc);
+      const sPhone = scorePhone(phone);
+      const sSecret = scoreSecret(secretEvitat);
+      const sPag = scorePagini(pagini);
+      const sSkill = scoreSkilluri(skilluri);
+      const sIdei = scoreIdei(idei);
+
+      document.getElementById('oraTrezireFeedback').textContent = sTrez.msg;
+      document.getElementById('oraCulcareFeedback').textContent = sCulc.msg;
+      document.getElementById('phoneFeedback').textContent = sPhone.msg;
+      document.getElementById('secretFeedback').textContent = sSecret.msg;
+      document.getElementById('paginiFeedback').textContent = sPag.msg;
+      document.getElementById('skilluriFeedback').textContent = sSkill.msg;
+      document.getElementById('ideiFeedback').textContent = sIdei.msg;
+
+      const finalGrade =
+        sTrez.score * WEIGHTS.oraTrezire +
+        sCulc.score * WEIGHTS.oraCulcare +
+        sPhone.score * WEIGHTS.phone +
+        sSecret.score * WEIGHTS.secret +
+        sPag.score * WEIGHTS.pagini +
+        sSkill.score * WEIGHTS.skilluri +
+        sIdei.score * WEIGHTS.idei;
+
+      const grade = finalGrade.toFixed(2);
+      document.getElementById('gradeValue').textContent = grade;
+      const level = getFinalLevel(finalGrade);
+      document.getElementById('gradeEmoji').textContent = level.emoji;
+      document.getElementById('gradeText').textContent = level.text;
+      document.getElementById('gradeCard').className = 'grade-card ' + level.class;
+
+      const items = [
+        { name: '🌅 Trezire (15%)', score: sTrez.score, weight: WEIGHTS.oraTrezire },
+        { name: '🛏️ Culcare (15%)', score: sCulc.score, weight: WEIGHTS.oraCulcare },
+        { name: '📵 Telefon (20%)', score: sPhone.score, weight: WEIGHTS.phone },
+        { name: '🔒 Secret (15%)', score: sSecret.score, weight: WEIGHTS.secret },
+        { name: '💡 Idei (15%)', score: sIdei.score, weight: WEIGHTS.idei },
+        { name: '📚 Pagini (10%)', score: sPag.score, weight: WEIGHTS.pagini },
+        { name: '⚡ Skill-uri (10%)', score: sSkill.score, weight: WEIGHTS.skilluri },
+      ];
+      const breakdownHTML = items.map(it => {
+        const contrib = (it.score * it.weight).toFixed(2);
+        const bg = it.score >= 7 ? '#d1fae5' : it.score >= 5 ? '#fef3c7' : '#fee2e2';
+        const txt = it.score >= 7 ? '#047857' : it.score >= 5 ? '#92400e' : '#b91c1c';
+        return `<div class="breakdown-item"><span class="breakdown-name">${it.name}</span><span class="breakdown-score" style="background:${bg};color:${txt}">${it.score.toFixed(1)}/10 → ${contrib} pct</span></div>`;
+      }).join('');
+      document.getElementById('breakdownList').innerHTML = breakdownHTML;
+
+      document.getElementById('journalText').textContent =
+        `📊 NOTA: ${grade}/10.00 ${level.emoji}\n` +
+        `🌅 Trezire: ${oraTrez || '—'} | 🛏️ Culcare: ${oraCulc || '—'}\n` +
+        `📵 Telefon: ${phone || '0'} min\n` +
+        `🔒 Secret: ${secretEvitat === true ? 'EVITAT ✅' : secretEvitat === false ? 'CEDAT ❌' : '—'}\n` +
+        `📚 ${pagini || '0'} pag | ⚡ ${skilluri || '0'} sk | 💡 ${idei || '0'} idei\n` +
+        `Nivel: ${level.text}`;
+
+      if (history.length > 0) {
+        document.getElementById('statsGrid').style.display = 'grid';
+        const last7 = history.slice(0, 7);
+        const avg = (last7.reduce((s, e) => s + e.grade, 0) / last7.length).toFixed(2);
+        document.getElementById('avg7Days').textContent = avg;
+        const best = history.reduce((max, e) => e.grade > max.grade ? e : max, history[0]);
+        document.getElementById('bestGrade').textContent = best.grade.toFixed(2);
+        document.getElementById('bestGradeDate').textContent = new Date(best.data).toLocaleDateString('ro-RO');
+
+        if (history.length >= 6) {
+          const r3 = history.slice(0, 3).reduce((s, e) => s + e.grade, 0) / 3;
+          const p3 = history.slice(3, 6).reduce((s, e) => s + e.grade, 0) / 3;
+          if (p3 > 0) {
+            const diff = ((r3 - p3) / p3) * 100;
+            const dir = diff > 5 ? 'up' : diff < -5 ? 'down' : null;
+            const trendEl = document.getElementById('trendBadge');
+            trendEl.innerHTML = dir ? `<span class="trend-badge ${dir}">${dir === 'up' ? '📈' : '📉'} ${diff.toFixed(1)}%</span>` : '';
+          }
+        }
+
+        document.getElementById('historyCard').style.display = 'block';
+        const html = history.slice(0, 14).map(e => {
+          const lvl = getFinalLevel(e.grade);
+          const colors = {'level-1':'#71717a','level-3':'#6b7280','level-5':'#3b82f6','level-7':'#10b981','level-8':'#f59e0b','level-9':'#ef4444','level-10':'#fbbf24'};
+          return `<div class="history-item"><span class="history-date">${new Date(e.data).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' })}</span><span class="history-grade" style="background:${colors[lvl.class]}">${e.grade.toFixed(2)} ${lvl.emoji}</span></div>`;
+        }).join('');
+        document.getElementById('historyList').innerHTML = html;
+      }
+    }
+
+    function saveData() {
+      const oraTrez = document.getElementById('oraTrezire').value;
+      const oraCulc = document.getElementById('oraCulcare').value;
+      const phone = document.getElementById('minutePhone').value || 0;
+      const pagini = document.getElementById('paginiCitite').value || 0;
+      const skilluri = document.getElementById('skilluri').value || 0;
+      const idei = document.getElementById('ideiAplicate').value || 0;
+
+      const sTrez = scoreTrezire(oraTrez);
+      const sCulc = scoreCulcare(oraCulc);
+      const sPhone = scorePhone(phone);
+      const sSecret = scoreSecret(secretEvitat);
+      const sPag = scorePagini(pagini);
+      const sSkill = scoreSkilluri(skilluri);
+      const sIdei = scoreIdei(idei);
+
+      const grade = sTrez.score*WEIGHTS.oraTrezire + sCulc.score*WEIGHTS.oraCulcare + sPhone.score*WEIGHTS.phone + sSecret.score*WEIGHTS.secret + sPag.score*WEIGHTS.pagini + sSkill.score*WEIGHTS.skilluri + sIdei.score*WEIGHTS.idei;
+
+      const entry = { data: today, oraTrez, oraCulc, phone: parseInt(phone), pagini: parseInt(pagini), skilluri: parseInt(skilluri), idei: parseInt(idei), secretEvitat, grade };
+      localStorage.setItem(`nota_${today}`, JSON.stringify(entry));
+      history = history.filter(e => e.data !== today);
+      history.unshift(entry);
+      history = history.slice(0, 90);
+      localStorage.setItem('nota_history', JSON.stringify(history));
+      document.getElementById('savedMsg').textContent = `✅ Nota ${grade.toFixed(2)} salvată!`;
+      setTimeout(() => document.getElementById('savedMsg').textContent = '', 3000);
+      render();
+    }
+
+    function loadData() {
+      const todayData = localStorage.getItem(`nota_${today}`);
+      if (todayData) {
+        const e = JSON.parse(todayData);
+        document.getElementById('oraTrezire').value = e.oraTrez || '';
+        document.getElementById('oraCulcare').value = e.oraCulc || '';
+        document.getElementById('minutePhone').value = e.phone || '';
+        document.getElementById('paginiCitite').value = e.pagini || '';
+        document.getElementById('skilluri').value = e.skilluri || '';
+        document.getElementById('ideiAplicate').value = e.idei || '';
+        if (e.secretEvitat !== null && e.secretEvitat !== undefined) setSecret(e.secretEvitat);
+      }
+      const hist = localStorage.getItem('nota_history');
+      if (hist) history = JSON.parse(hist);
+      const date = new Date();
+      document.getElementById('dateDisplay').textContent = '📅 ' + date.toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long' });
+      render();
+    }
+
+    function copyJournal() {
+      const text = document.getElementById('journalText').textContent;
+      navigator.clipboard.writeText(text).then(() => alert('✅ Copiat!')).catch(() => {
+        const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); alert('✅ Copiat!');
+      });
+    }
+
+    function resetData() {
+      if (confirm('Sigur vrei să ștergi TOATE datele?')) { localStorage.clear(); history = []; location.reload(); }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
